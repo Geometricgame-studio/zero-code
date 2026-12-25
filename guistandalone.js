@@ -39105,12 +39105,12 @@ class Scratch3NetworkBlocks {
             el.style.width = '100%';
             el.style.height = '100%';
             el.style.border = 'none';
-            el.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
+            el.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-presentation');
             el.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
             el.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
             el.allowFullscreen = true;
-            el.src = 'about:blank';
-
+            el.src = 'https://freegeometricgames.com/tools/zero_code_embed_example';
+            
             container.appendChild(el);
             stageEl.appendChild(container); // attach to stage so it scales/moves with stage
 
@@ -39195,18 +39195,39 @@ class Scratch3NetworkBlocks {
         this._positionIframe(entry, target);
     }
 
+    _ensureYouTubeApi(url) {
+        if (!/^(https?:)?\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(url)) {
+            return url;
+        }
+        try {
+            const u = new URL(url, window.location.origin);
+            if (!u.searchParams.has('enablejsapi')) {
+                u.searchParams.set('enablejsapi', '1');
+            }
+            return u.toString();
+        } catch (e) {
+            // Fallback if URL parsing fails
+            if (!url.includes('enablejsapi=1')) {
+                return url + (url.includes('?') ? '&' : '?') + 'enablejsapi=1';
+            }
+            return url;
+        }
+    }
+
     iframeUrl(args, util) {
         const target = util.target;
         if (!target) return;
         const entry = this._iframes.get(target.getName());
         if (!entry) return;
-        const url = String(args.URL);
+        let url = String(args.URL);
         if (!/^https?:\/\//i.test(url) && url !== 'about:blank') {
             console.warn('[network] Blocked non-http(s) URL:', url);
             return;
         }
+        url = this._ensureYouTubeApi(url);
         entry.el.src = url;
     }
+
 
     iframeVisible(args, util) {
         const target = util.target;
